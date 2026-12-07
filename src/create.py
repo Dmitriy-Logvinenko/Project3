@@ -1,8 +1,9 @@
 # Импортируем необходимые библиотеки
-import psycopg2
 import os
-import dotenv
 from abc import ABC, abstractmethod
+
+import dotenv
+import psycopg2
 
 # Достаём из чулана пароль
 dotenv.load_dotenv()
@@ -30,19 +31,19 @@ class DBCreate(BaseCreate):
 
     # Задаём параметры
     def __init__(self,
-                 host='localhost',
-                 database='postgres',
-                 user='postgres',
-                 port=5432,
-                 password=my_password,
-                 dbname='vacancies_hh'):
+                 host: str='localhost',
+                 database: str='postgres',
+                 user: str='postgres',
+                 port: int=5432,
+                 password: str | None=my_password,
+                 dbname: str='vacancies_hh'):
         """Метод для инициализации параметров с базовыми настройками"""
 
         self.host = host
         self.database = database
         self.user = user
         self.port = port
-        self.__password = password # делаем пароль приватным
+        self.__password = password  # делаем пароль приватным
         self.dbname = dbname
 
     # Делаем пароль читаемым для класса
@@ -50,7 +51,7 @@ class DBCreate(BaseCreate):
         """Делает пароль читаемым для класса DBCreate"""
         return self.__password
 
-    def get_conn_params(self, db_name=None):
+    def get_conn_params(self, db_name: str | None=None):
         """Возвращает словарь параметров для psycopg2.connect"""
         return {
             'host': self.host,
@@ -61,7 +62,7 @@ class DBCreate(BaseCreate):
         }
 
     # Основной процесс создания
-    def create_database(self):
+    def create_database(self) -> None:
         """Метод создающий базу данных"""
         # Проверка на случай ошибок
         try:
@@ -84,14 +85,14 @@ class DBCreate(BaseCreate):
 class CreateTable(DBCreate):
     """Класс для создания таблиц"""
 
-    def __init__(self, password=my_password):
+    def __init__(self, password: str | None=my_password) -> None:
         """Метод для инициализации данных таблицы"""
         # Переносим необходимые данные
-        super().__init__(password=my_password)
+        super().__init__(password=password)
         self.database = self.dbname
 
     # Основной процесс
-    def create_table(self):
+    def create_table(self) -> None:
         """Создаёт взаимосвязанные таблицы"""
         # Защита от ошибок
         try:
@@ -101,55 +102,55 @@ class CreateTable(DBCreate):
 
             with conn.cursor() as cur:
                 # Создаём вспомогательные таблицы
-                cur.execute(f'''
+                cur.execute('''
                 CREATE TABLE area (
                     id varchar(50) PRIMARY KEY,
                     name varchar(255) NOT NULL
                 );
-                
+
                 CREATE TABLE salary (
                     salary_from int PRIMARY KEY,
                     salary_to int,
                     currency varchar(50),
                     gross boolean NOT NULL
                 );
-                
+
                 CREATE TABLE type (
                     id varchar(50) PRIMARY KEY,
                     name varchar(255) NOT NULL
                 );
-                
+
                 CREATE TABLE employer (
                     id varchar(50) PRIMARY KEY,
                     name varchar(255) NOT NULL,
                     alternate_url text NOT NULL,
                     trusted boolean NOT NULL
                 );
-                
+
                 CREATE TABLE snippet (
                     requirement text PRIMARY KEY,
                     responsibility text NOT NULL
                 );
-                
+
                 CREATE TABLE experience (
                     id varchar(50) PRIMARY KEY,
                     name varchar(255) NOT NULL
                 );
-                
+
                 CREATE TABLE employment (
                     id varchar(50) PRIMARY KEY,
                     name varchar(255) NOT NULL
                 );
-                
+
                 CREATE TABLE schedule (
                     id varchar(50) PRIMARY KEY,
                     name varchar(255) NOT NULL
                 );
-                
+
                 ''')
 
                 # Создаём основную таблицу
-                cur.execute(f'''
+                cur.execute('''
                 CREATE TABLE vacancies (
                     id int PRIMARY KEY,
                     name varchar(50),
@@ -177,7 +178,7 @@ class CreateTable(DBCreate):
 # Быстрая проверка
 if __name__ == '__main__':
     db = DBCreate()
-    cr = db.create_database()
+    # cr = db.create_database()
 
     tb = CreateTable()
-    ct = tb.create_table()
+    # ct = tb.create_table()
