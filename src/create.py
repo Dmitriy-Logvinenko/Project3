@@ -50,23 +50,23 @@ class DBCreate(BaseCreate):
         """Делает пароль читаемым для класса DBCreate"""
         return self.__password
 
-    # Основной процесс создания
-    def create_database(self):
-        """Метод создающий базу данных"""
-
-        # Задаём начальные параметры
-        conn_params = {
+    def get_conn_params(self, db_name=None):
+        """Возвращает словарь параметров для psycopg2.connect"""
+        return {
             'host': self.host,
-            'database': self.database,
+            'database': db_name or self.database,
             'user': self.user,
             'port': self.port,
             'password': self.__password
         }
 
+    # Основной процесс создания
+    def create_database(self):
+        """Метод создающий базу данных"""
         # Проверка на случай ошибок
         try:
             # Создаём рабочее соединение
-            conn = psycopg2.connect(**conn_params)
+            conn = psycopg2.connect(**self.get_conn_params())
             conn.autocommit = True
 
             # Применяем код-создания с сохранением
@@ -84,33 +84,19 @@ class DBCreate(BaseCreate):
 class CreateTable(DBCreate):
     """Класс для создания таблиц"""
 
-    def __init__(self):
+    def __init__(self, password=my_password):
         """Метод для инициализации данных таблицы"""
         # Переносим необходимые данные
-        super().__init__()
-        self.__password = my_password
+        super().__init__(password=my_password)
         self.database = self.dbname
-
-    # Снова читаемость пароля
-    def password(self):
-        """Метод для читаемости пароля классом CreateTable"""
-        return self.__password
 
     # Основной процесс
     def create_table(self):
         """Создаёт взаимосвязанные таблицы"""
-        conn_params = {
-            'host': self.host,
-            'database': self.dbname,
-            'user': self.user,
-            'port': self.port,
-            'password': self.__password
-        }
-
         # Защита от ошибок
         try:
             # Активация стабильного подключения
-            conn = psycopg2.connect(**conn_params)
+            conn = psycopg2.connect(**self.get_conn_params(self.dbname))
             conn.autocommit = True
 
             with conn.cursor() as cur:
@@ -191,7 +177,7 @@ class CreateTable(DBCreate):
 # Быстрая проверка
 if __name__ == '__main__':
     db = DBCreate()
-    cr = db.create()
+    cr = db.create_database()
 
     tb = CreateTable()
     ct = tb.create_table()
