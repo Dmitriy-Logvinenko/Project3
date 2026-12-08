@@ -11,7 +11,7 @@ class BaseAPI(ABC):
     """Абстрактный класс для получения данных api"""
 
     @abstractmethod
-    def get(self, url, params=None):
+    def get(self, url: str, params: None=None):
         """Абстрактный метод для получения данных по url-ссылке"""
         pass
 
@@ -20,7 +20,7 @@ class BaseAPI(ABC):
 class API(BaseAPI):
     """Класс для получения api-данных по вакансиям"""
 
-    def get(self, url, params=None):
+    def get(self, url: str, params: None=None):
         """Метод для получения данных по вакансиям через api"""
         # Добавил просто, чтобы было, тк api-hh недоступен
         return requests.get(url, params=params)
