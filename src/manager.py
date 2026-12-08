@@ -52,7 +52,7 @@ class DBManager(DBCreate, BaseManager):
                 cur.execute(
                     '''
                     SELECT employer_name, COUNT(*) as count_vacancies
-                    FROM employer
+                    FROM employers
                     GROUP BY employer_name;
                     '''
                 )
@@ -79,8 +79,8 @@ class DBManager(DBCreate, BaseManager):
                     '''
                     SELECT employer_name, vacancy_name, salary_from, salary_to, vacancies.alternate_url
                     FROM vacancies
-                    JOIN salary USING(salary_id)
-                    JOIN employer USING(employer_id);
+                    JOIN salaries USING(salary_id)
+                    JOIN employers USING(employer_id);
                     '''
                 )
                 list_vacancies = cur.fetchall()
@@ -101,9 +101,9 @@ class DBManager(DBCreate, BaseManager):
             with conn.cursor() as cur:
                 cur.execute(
                     '''
-                    SELECT DISTINCT vacancy_name, AVG(salary_to - salary_from) AS salary
+                    SELECT DISTINCT vacancy_name, AVG(salary_to - salary_from) AS salaries
                     FROM vacancies
-                    JOIN salary USING(salary_id)
+                    JOIN salaries USING(salary_id)
                     GROUP BY vacancy_name;
                     '''
                 )
@@ -127,8 +127,8 @@ class DBManager(DBCreate, BaseManager):
                     '''
                     SELECT *
                     FROM vacancies
-                    JOIN salary USING(salary_id)
-                    WHERE salary_to - salary_from > (SELECT AVG(salary_to - salary_from) FROM salary)
+                    JOIN salaries USING(salary_id)
+                    WHERE salary_to - salary_from > (SELECT AVG(salary_to - salary_from) FROM salaries)
                     '''
                 )
                 upper_salary = cur.fetchall()
@@ -170,5 +170,8 @@ class DBManager(DBCreate, BaseManager):
 # Быстрая проверка работы
 if __name__ == '__main__':
     db = DBManager()
-    pt = db.get_vacancies_with_keyword('python')
-    print(pt)
+    print(db.get_companies_and_vacancies_count())
+    print(db.get_all_vacancies())
+    print(db.get_avg_salary())
+    print(db.get_vacancies_with_higher_salary())
+    print(db.get_vacancies_with_keyword('python'))

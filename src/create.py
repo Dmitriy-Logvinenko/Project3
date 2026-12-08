@@ -105,13 +105,13 @@ class CreateTable(DBCreate):
             with conn.cursor() as cur:
                 # Создаём вспомогательные таблицы
                 cur.execute('''
-                CREATE TABLE area (
+                CREATE TABLE areas (
                     area_id serial PRIMARY KEY,
                     area_num varchar(50) NOT NULL,
                     area_name varchar(255) NOT NULL
                 );
 
-                CREATE TABLE salary (
+                CREATE TABLE salaries (
                     salary_id serial PRIMARY KEY,
                     salary_from int,
                     salary_to int,
@@ -119,13 +119,13 @@ class CreateTable(DBCreate):
                     gross boolean NOT NULL
                 );
 
-                CREATE TABLE type (
+                CREATE TABLE types (
                     type_id serial PRIMARY KEY,
                     type_name varchar(255) NOT NULL,
                     type_ru_name varchar(255) NOT NULL
                 );
 
-                CREATE TABLE employer (
+                CREATE TABLE employers (
                     employer_id serial PRIMARY KEY,
                     employer_num varchar(255) NOT NULL,
                     employer_name varchar(255) NOT NULL,
@@ -133,25 +133,25 @@ class CreateTable(DBCreate):
                     trusted boolean NOT NULL
                 );
 
-                CREATE TABLE snippet (
+                CREATE TABLE snippets (
                     snippet_id serial PRIMARY KEY,
                     requirement text NOT NULL,
                     responsibility text NOT NULL
                 );
 
-                CREATE TABLE experience (
+                CREATE TABLE experiences (
                     experience_id serial PRIMARY KEY,
                     experience_type varchar(255) NOT NULL,
                     experience_name varchar(255) NOT NULL
                 );
 
-                CREATE TABLE employment (
+                CREATE TABLE employments (
                     employment_id serial PRIMARY KEY,
                     employment_type varchar(255) NOT NULL,
                     employment_name varchar(255) NOT NULL
                 );
 
-                CREATE TABLE schedule (
+                CREATE TABLE schedules (
                     schedule_id serial PRIMARY KEY,
                     schedule_type varchar(255) NOT NULL,
                     schedule_name varchar(255) NOT NULL
@@ -164,18 +164,18 @@ class CreateTable(DBCreate):
                 CREATE TABLE vacancies (
                     vacancy_id varchar(255) PRIMARY KEY,
                     vacancy_name varchar(255),
-                    area_id int REFERENCES area (area_id), -- наследуем значения
-                    salary_id int REFERENCES salary (salary_id),
-                    type_id int REFERENCES type (type_id),
+                    area_id int REFERENCES areas (area_id), -- наследуем значения
+                    salary_id int REFERENCES salaries (salary_id),
+                    type_id int REFERENCES types (type_id),
                     published_at date NOT NULL,
                     created_at date NOT NULL,
                     archived boolean NOT NULL,
-                    employer_id int REFERENCES employer (employer_id),
-                    snippet_id int REFERENCES snippet (snippet_id),
+                    employer_id int REFERENCES employers (employer_id),
+                    snippet_id int REFERENCES snippets (snippet_id),
                     alternate_url varchar(255),
-                    experience_id int REFERENCES experience (experience_id),
-                    employment_id int REFERENCES employment (employment_id),
-                    schedule_id int REFERENCES schedule (schedule_id)
+                    experience_id int REFERENCES experiences (experience_id),
+                    employment_id int REFERENCES employments (employment_id),
+                    schedule_id int REFERENCES schedules (schedule_id)
                 );
                 ''')
                 conn.commit()
@@ -188,14 +188,14 @@ class CreateTable(DBCreate):
         hh_vacancies = API.get_vacancies()
         vacancies = hh_vacancies['items']
 
-        area_info = []
-        salary_info = []
-        type_info = []
-        employer_info = []
-        snippet_info = []
-        experience_info = []
-        employment_info = []
-        schedule_info = []
+        areas_info = []
+        salaries_info = []
+        types_info = []
+        employers_info = []
+        snippets_info = []
+        experiences_info = []
+        employments_info = []
+        schedules_info = []
         vacancies_info = []
         all_info = []
 
@@ -209,7 +209,7 @@ class CreateTable(DBCreate):
                 for item in vacancies:
                     cur.execute(
                         '''
-                        INSERT INTO area (area_num, area_name)
+                        INSERT INTO areas (area_num, area_name)
                         VALUES (%s, %s)
                         RETURNING area_num, area_name;
                         ''', (
@@ -217,11 +217,11 @@ class CreateTable(DBCreate):
                             item['area']['name']
                         )
                     )
-                    area_info.append(cur.fetchone())
+                    areas_info.append(cur.fetchone())
 
                     cur.execute(
                         '''
-                        INSERT INTO salary (salary_from, salary_to, currency, gross)
+                        INSERT INTO salaries (salary_from, salary_to, currency, gross)
                         VALUES (%s, %s, %s, %s)
                         RETURNING salary_from, salary_to, currency, gross;
                         ''', (
@@ -231,11 +231,11 @@ class CreateTable(DBCreate):
                             item['salary']['gross']
                         )
                     )
-                    salary_info.append(cur.fetchone())
+                    salaries_info.append(cur.fetchone())
 
                     cur.execute(
                         '''
-                        INSERT INTO type (type_name, type_ru_name)
+                        INSERT INTO types (type_name, type_ru_name)
                         VALUES (%s, %s)
                         RETURNING type_name, type_ru_name;
                         ''', (
@@ -243,11 +243,11 @@ class CreateTable(DBCreate):
                             item['type']['name']
                         )
                     )
-                    type_info.append(cur.fetchone())
+                    types_info.append(cur.fetchone())
 
                     cur.execute(
                         '''
-                        INSERT INTO employer (employer_num, employer_name, alternate_url, trusted)
+                        INSERT INTO employers (employer_num, employer_name, alternate_url, trusted)
                         VALUES (%s, %s, %s, %s)
                         RETURNING employer_num, employer_name, alternate_url, trusted;
                         ''', (
@@ -257,11 +257,11 @@ class CreateTable(DBCreate):
                             item['employer']['trusted']
                         )
                     )
-                    employer_info.append(cur.fetchone())
+                    employers_info.append(cur.fetchone())
 
                     cur.execute(
                         '''
-                        INSERT INTO snippet (requirement, responsibility)
+                        INSERT INTO snippets (requirement, responsibility)
                         VALUES (%s, %s)
                         RETURNING requirement, responsibility;
                         ''', (
@@ -269,11 +269,11 @@ class CreateTable(DBCreate):
                             item['snippet']['responsibility']
                         )
                     )
-                    snippet_info.append(cur.fetchone())
+                    snippets_info.append(cur.fetchone())
 
                     cur.execute(
                         '''
-                        INSERT INTO experience (experience_type, experience_name)
+                        INSERT INTO experiences (experience_type, experience_name)
                         VALUES (%s, %s)
                         RETURNING experience_type, experience_name;
                         ''', (
@@ -281,11 +281,11 @@ class CreateTable(DBCreate):
                             item['experience']['name']
                         )
                     )
-                    experience_info.append(cur.fetchone())
+                    experiences_info.append(cur.fetchone())
 
                     cur.execute(
                         '''
-                        INSERT INTO employment (employment_type, employment_name)
+                        INSERT INTO employments (employment_type, employment_name)
                         VALUES (%s, %s)
                         RETURNING employment_type, employment_name;
                         ''', (
@@ -293,11 +293,11 @@ class CreateTable(DBCreate):
                             item['employment']['name']
                         )
                     )
-                    employment_info.append(cur.fetchone())
+                    employments_info.append(cur.fetchone())
 
                     cur.execute(
                         '''
-                        INSERT INTO schedule (schedule_type, schedule_name)
+                        INSERT INTO schedules (schedule_type, schedule_name)
                         VALUES (%s, %s)
                         RETURNING schedule_type, schedule_name;
                         ''', (
@@ -305,7 +305,7 @@ class CreateTable(DBCreate):
                             item['schedule']['name']
                         )
                     )
-                    schedule_info.append(cur.fetchone())
+                    schedules_info.append(cur.fetchone())
 
                     num_id += 1
                     cur.execute(
@@ -362,14 +362,14 @@ class CreateTable(DBCreate):
                     vacancies_info.append(cur.fetchone())
                 all_info.append(
                     {
-                        'area_info': area_info,
-                        'salary_info': salary_info,
-                        'type_info': type_info,
-                        'employer_info': employer_info,
-                        'snippet_info': snippet_info,
-                        'experience_info': experience_info,
-                        'employment_info': employment_info,
-                        'schedule_info': schedule_info,
+                        'areas_info': areas_info,
+                        'salaries_info': salaries_info,
+                        'types_info': types_info,
+                        'employers_info': employers_info,
+                        'snippets_info': snippets_info,
+                        'experiences_info': experiences_info,
+                        'employments_info': employments_info,
+                        'schedules_info': schedules_info,
                         'vacancies_info': vacancies_info
                     }
                 )
