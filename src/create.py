@@ -2,10 +2,10 @@
 import os
 from abc import ABC, abstractmethod
 
-from src.api import API
-
 import dotenv
 import psycopg2
+
+from src.api import API
 
 # Достаём из чулана пароль
 dotenv.load_dotenv()
@@ -33,12 +33,12 @@ class DBCreate(BaseCreate):
 
     # Задаём параметры
     def __init__(self,
-                 host: str='localhost',
-                 database: str='postgres',
-                 user: str='postgres',
-                 port: int=5432,
-                 password: str | None=my_password,
-                 dbname: str='vacancies_hh'):
+                 host: str = 'localhost',
+                 database: str = 'postgres',
+                 user: str = 'postgres',
+                 port: int = 5432,
+                 password: str | None = my_password,
+                 dbname: str = 'vacancies_hh'):
         """Метод для инициализации параметров с базовыми настройками"""
 
         self.host = host
@@ -53,7 +53,7 @@ class DBCreate(BaseCreate):
         """Делает пароль читаемым для класса DBCreate"""
         return self.__password
 
-    def get_conn_params(self, db_name: str | None=None):
+    def get_conn_params(self, db_name: str | None = None):
         """Возвращает словарь параметров для psycopg2.connect"""
         return {
             'host': self.host,
@@ -87,7 +87,7 @@ class DBCreate(BaseCreate):
 class CreateTable(DBCreate):
     """Класс для создания таблиц"""
 
-    def __init__(self, password: str | None=my_password) -> None:
+    def __init__(self, password: str | None = my_password) -> None:
         """Метод для инициализации данных таблицы"""
         # Переносим необходимые данные
         super().__init__(password=password)
@@ -184,7 +184,7 @@ class CreateTable(DBCreate):
         except UnicodeDecodeError as e:
             print("Ошибка PostgreSQL:", e.object.decode('cp1251', errors='replace'))
 
-    def filling_in_tables(self) -> List[Tuple]:
+    def filling_in_tables(self) -> list[dict] | None:
         hh_vacancies = API.get_vacancies()
         vacancies = hh_vacancies['items']
 
@@ -206,107 +206,107 @@ class CreateTable(DBCreate):
 
         try:
             with conn.cursor() as cur:
-                for area in vacancies:
+                for item in vacancies:
                     cur.execute(
                         '''
                         INSERT INTO area (area_num, area_name)
                         VALUES (%s, %s)
                         RETURNING area_num, area_name;
                         ''', (
-                            area['area']['id'],
-                            area['area']['name']
+                            item['area']['id'],
+                            item['area']['name']
                         )
                     )
                     area_info.append(cur.fetchone())
-                for salary in vacancies:
+
                     cur.execute(
                         '''
                         INSERT INTO salary (salary_from, salary_to, currency, gross)
                         VALUES (%s, %s, %s, %s)
                         RETURNING salary_from, salary_to, currency, gross;
                         ''', (
-                            salary['salary']['from'],
-                            salary['salary']['to'],
-                            salary['salary']['currency'],
-                            salary['salary']['gross']
+                            item['salary']['from'],
+                            item['salary']['to'],
+                            item['salary']['currency'],
+                            item['salary']['gross']
                         )
                     )
                     salary_info.append(cur.fetchone())
-                for typp in vacancies:
+
                     cur.execute(
                         '''
                         INSERT INTO type (type_name, type_ru_name)
                         VALUES (%s, %s)
                         RETURNING type_name, type_ru_name;
                         ''', (
-                            typp['type']['id'],
-                            typp['type']['name']
+                            item['type']['id'],
+                            item['type']['name']
                         )
                     )
                     type_info.append(cur.fetchone())
-                for employer in vacancies:
+
                     cur.execute(
                         '''
                         INSERT INTO employer (employer_num, employer_name, alternate_url, trusted)
                         VALUES (%s, %s, %s, %s)
                         RETURNING employer_num, employer_name, alternate_url, trusted;
                         ''', (
-                            employer['employer']['id'],
-                            employer['employer']['name'],
-                            employer['employer']['alternate_url'],
-                            employer['employer']['trusted']
+                            item['employer']['id'],
+                            item['employer']['name'],
+                            item['employer']['alternate_url'],
+                            item['employer']['trusted']
                         )
                     )
                     employer_info.append(cur.fetchone())
-                for snippet in vacancies:
+
                     cur.execute(
                         '''
                         INSERT INTO snippet (requirement, responsibility)
                         VALUES (%s, %s)
                         RETURNING requirement, responsibility;
                         ''', (
-                            snippet['snippet']['requirement'],
-                            snippet['snippet']['responsibility']
+                            item['snippet']['requirement'],
+                            item['snippet']['responsibility']
                         )
                     )
                     snippet_info.append(cur.fetchone())
-                for experience in vacancies:
+
                     cur.execute(
                         '''
                         INSERT INTO experience (experience_type, experience_name)
                         VALUES (%s, %s)
                         RETURNING experience_type, experience_name;
                         ''', (
-                            experience['experience']['id'],
-                            experience['experience']['name']
+                            item['experience']['id'],
+                            item['experience']['name']
                         )
                     )
                     experience_info.append(cur.fetchone())
-                for employment in vacancies:
+
                     cur.execute(
                         '''
                         INSERT INTO employment (employment_type, employment_name)
                         VALUES (%s, %s)
                         RETURNING employment_type, employment_name;
                         ''', (
-                            employment['employment']['id'],
-                            employment['employment']['name']
+                            item['employment']['id'],
+                            item['employment']['name']
                         )
                     )
                     employment_info.append(cur.fetchone())
-                for schedule in vacancies:
+
                     cur.execute(
                         '''
                         INSERT INTO schedule (schedule_type, schedule_name)
                         VALUES (%s, %s)
                         RETURNING schedule_type, schedule_name;
                         ''', (
-                            schedule['schedule']['id'],
-                            schedule['schedule']['name']
+                            item['schedule']['id'],
+                            item['schedule']['name']
                         )
                     )
                     schedule_info.append(cur.fetchone())
-                for vacancy in vacancies:
+
                     num_id += 1
                     cur.execute(
                         '''
@@ -325,9 +325,9 @@ class CreateTable(DBCreate):
                             experience_id,
                             employment_id,
                             schedule_id
-                        ) 
+                        )
                         VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                        RETURNING 
+                        RETURNING
                             vacancy_id,
                             vacancy_name,
                             area_id,
@@ -343,17 +343,17 @@ class CreateTable(DBCreate):
                             employment_id,
                             schedule_id;
                         ''', (
-                            vacancy['id'],
-                            vacancy['name'],
+                            item['id'],
+                            item['name'],
                             num_id,  # Замена area serial для psycopg2
                             num_id,  # для salary
                             num_id,  # type
-                            vacancy['published_at'],
-                            vacancy['created_at'],
-                            vacancy['archived'],
+                            item['published_at'],
+                            item['created_at'],
+                            item['archived'],
                             num_id,  # employer
                             num_id,  # snippet
-                            vacancy['alternate_url'],
+                            item['alternate_url'],
                             num_id,  # experience
                             num_id,  # employment
                             num_id,  # schedule
@@ -371,11 +371,13 @@ class CreateTable(DBCreate):
                         'employment_info': employment_info,
                         'schedule_info': schedule_info,
                         'vacancies_info': vacancies_info
-                }
+                    }
                 )
             return all_info
         except Exception as e:
             print(e)
+            return None
+
 
 # Быстрая проверка
 if __name__ == '__main__':
