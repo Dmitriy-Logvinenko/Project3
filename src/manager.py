@@ -13,23 +13,23 @@ class BaseManager(ABC):
         super().__init__(*args, **kwargs)
 
     @abstractmethod
-    def get_companies_and_vacancies_count(self) -> list[tuple] | None:
+    def get_companies_and_vacancies_count(self) -> list[tuple]:
         pass
 
     @abstractmethod
-    def get_all_vacancies(self) -> list[tuple] | None:
+    def get_all_vacancies(self) -> list[tuple]:
         pass
 
     @abstractmethod
-    def get_avg_salary(self) -> list[tuple] | None:
+    def get_avg_salary(self) -> list[tuple]:
         pass
 
     @abstractmethod
-    def get_vacancies_with_higher_salary(self) -> list[tuple] | None:
+    def get_vacancies_with_higher_salary(self) -> list[tuple]:
         pass
 
     @abstractmethod
-    def get_vacancies_with_keyword(self, keyword) -> list[tuple] | None:
+    def get_vacancies_with_keyword(self, keyword) -> list[tuple]:
         pass
 
 
@@ -41,7 +41,7 @@ class DBManager(DBCreate, BaseManager):
         super().__init__(password=password)
         self.database = self.dbname
 
-    def get_companies_and_vacancies_count(self) -> list[tuple] | None:
+    def get_companies_and_vacancies_count(self) -> list[tuple]:
         """Получает список всех компаний и количество вакансий у каждой компании"""
 
         try:
@@ -63,9 +63,9 @@ class DBManager(DBCreate, BaseManager):
         # В случае ошибки выведет текст
         except UnicodeDecodeError as e:
             print("Ошибка PostgreSQL:", e.object.decode('cp1251', errors='replace'))
-            return None
+            return count_vacancies
 
-    def get_all_vacancies(self) -> list[tuple] | None:
+    def get_all_vacancies(self) -> list[tuple]:
         """
         Получает список всех вакансий с указанием названия компании, названия вакансии и зарплаты и ссылки на вакансию
         """
@@ -89,9 +89,9 @@ class DBManager(DBCreate, BaseManager):
 
         except UnicodeDecodeError as e:
             print("Ошибка PostgreSQL:", e.object.decode('cp1251', errors='replace'))
-            return None
+            return list_vacancies
 
-    def get_avg_salary(self) -> list[tuple] | None:
+    def get_avg_salary(self) -> list[tuple]:
         """Получает среднюю зарплату по вакансиям"""
 
         try:
@@ -113,9 +113,9 @@ class DBManager(DBCreate, BaseManager):
 
         except UnicodeDecodeError as e:
             print("Ошибка PostgreSQL:", e.object.decode('cp1251', errors='replace'))
-            return None
+            return avg_salary
 
-    def get_vacancies_with_higher_salary(self) -> list[tuple] | None:
+    def get_vacancies_with_higher_salary(self) -> list[tuple]:
         """Получает список всех вакансий, у которых зарплата выше средней по всем вакансиям"""
 
         try:
@@ -137,9 +137,9 @@ class DBManager(DBCreate, BaseManager):
 
         except UnicodeDecodeError as e:
             print("Ошибка PostgreSQL:", e.object.decode('cp1251', errors='replace'))
-            return None
+            return upper_salary
 
-    def get_vacancies_with_keyword(self, keyword: str) -> list[tuple] | None:
+    def get_vacancies_with_keyword(self, keyword: str) -> list[tuple]:
         """Получает список всех вакансий, в названии которых содержатся переданные в метод слова, например python"""
 
         try:
@@ -164,7 +164,7 @@ class DBManager(DBCreate, BaseManager):
 
         except UnicodeDecodeError as e:
             print("Ошибка PostgreSQL:", e.object.decode('cp1251', errors='replace'))
-            return None
+            return vacancies_with_keyword
 
 
 # Быстрая проверка работы

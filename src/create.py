@@ -53,7 +53,7 @@ class DBCreate(BaseCreate):
         """Делает пароль читаемым для класса DBCreate"""
         return self.__password
 
-    def get_conn_params(self, db_name: str | None = None):
+    def get_conn_params(self, db_name: str | None = None) -> dict:
         """Возвращает словарь параметров для psycopg2.connect"""
         return {
             'host': self.host,
@@ -74,6 +74,7 @@ class DBCreate(BaseCreate):
 
             # Применяем код-создания с сохранением
             with conn.cursor() as cur:
+
                 cur.execute(f'CREATE DATABASE {self.dbname};')
                 conn.commit()
             conn.close()
