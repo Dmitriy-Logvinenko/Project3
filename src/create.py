@@ -74,6 +74,7 @@ class DBCreate(BaseCreate):
 
             # Применяем код-создания с сохранением
             with conn.cursor() as cur:
+
                 cur.execute(f'CREATE DATABASE {self.dbname};')
                 conn.commit()
             conn.close()
